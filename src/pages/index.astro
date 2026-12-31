@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
+import RaceCard from '../components/RaceCard.astro';
+import Score from '../components/Score.astro';
+import { formatDate, getDays, url } from '../lib/site';
+import { tally } from '../lib/stats';
+
+const days = await getDays();
+const latest = days[0];
+---
+<Base>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>さくま名人の<br /><em>ぐりぐり</em><br />軸馬予想</h1>
+      <p>1着になる馬を1頭だけ、赤ペンでぐりぐり。<br />外れてもそのまま載せます。</p>
+    </div>
+    <Opening />
+  </section>
+
+  <Score label="通算的中率(軸馬が1着)" tally={tally(days.flatMap((d) => d.races))} />
+
+  <section>
+    <h2>いちばん新しい予想</h2>
+    {latest ? (
+      <>
+        <p class="date">{formatDate(latest.date)}</p>
+        {latest.comment && <p>{latest.comment}</p>}
+        <div class="races">{latest.races.map((race) => <RaceCard race={race} />)}</div>
+        <p><a class="button" href={url('calendar/')}>ほかの日も見る</a></p>
+      </>
+    ) : (
+      <p>まだ予想がありません。名人は赤ペンを探しています。</p>
+    )}
+  </section>
+</Base>

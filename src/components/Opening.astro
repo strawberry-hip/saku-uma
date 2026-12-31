@@ -1,0 +1,42 @@
+---
+// 表紙(赤ペンのぐりぐり)を押すと動画を再生し、終わったら表紙に戻す
+import { existsSync } from 'node:fs';
+import Guri from './Guri.astro';
+import { url } from '../lib/site';
+const hasVideo = existsSync('public/media/opening.mp4');
+---
+{hasVideo ? (
+  <div class="opening">
+    <video controls playsinline preload="none" src={url('media/opening.mp4')} aria-label="オープニング映像"></video>
+    <button type="button" class="screen">
+      <Guri no="軸" big />
+      <span>▶ オープニングを見る(音が出ます)</span>
+    </button>
+    <noscript><style>.opening .screen { display: none; }</style></noscript>
+  </div>
+) : (
+  <div class="screen"><Guri no="軸" big /><span>オープニング映像、準備中</span></div>
+)}
+<script>
+  const root = document.querySelector('.opening');
+  if (root) {
+    const video = root.querySelector('video')!;
+    const cover = root.querySelector('button')!;
+    const showCover = (show: boolean) => {
+      cover.hidden = !show;
+      video.inert = show; // 表紙の裏の操作ボタンにフォーカスさせない
+    };
+    showCover(true);
+    cover.addEventListener('click', () => {
+      showCover(false);
+      video.focus();
+      video.play().catch(() => showCover(true));
+    });
+    video.addEventListener('ended', async () => {
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      // iPhoneの全画面再生は独自の方法で閉じる
+      (video as HTMLVideoElement & { webkitExitFullscreen?: () => void }).webkitExitFullscreen?.();
+      showCover(true);
+    });
+  }
+</script>

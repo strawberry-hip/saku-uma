@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-sample/
+.astro/
+.env*
+.DS_Store
+*:Zone.Identifier

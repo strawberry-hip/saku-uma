@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatDate, getDays, url } from '../lib/site';
+import { tally } from '../lib/stats';
+
+const days = (await getDays()).map((d) => {
+  const t = tally(d.races);
+  const text = t.decided ? `${t.hits}/${t.decided} 的中` : t.pending ? '予想 あり' : '集計なし';
+  return { date: d.date, href: url(`days/${d.date}/`), text, state: t.hits ? 'hit' : t.decided ? 'miss' : 'pending' };
+});
+---
+<Base title="カレンダー">
+  <h1>予想カレンダー</h1>
+  <div id="calendar" data-days={JSON.stringify(days)} hidden>
+    <div class="cal-head">
+      <button type="button" data-step="-1">前の月</button>
+      <h2 aria-live="polite"></h2>
+      <button type="button" data-step="1">次の月</button>
+    </div>
+    <table>
+      <thead><tr>{[...'日月火水木金土'].map((w) => <th scope="col">{w}</th>)}</tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <h2>予想した日</h2>
+  {days.length === 0 && <p>まだ予想がありません。</p>}
+  <ul class="day-list">
+    {days.map((d) => <li><a href={d.href}>{formatDate(d.date)}</a> {d.text}</li>)}
+  </ul>
+</Base>
+<script>
+  interface Item { date: string; href: string; text: string; state: string }
+  const root = document.querySelector<HTMLElement>('#calendar')!;
+  const items = new Map((JSON.parse(root.dataset.days!) as Item[]).map((d) => [d.date, d]));
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  const saved = /^#\d{4}-(0[1-9]|1[0-2])$/.test(location.hash) ? location.hash.slice(1) : undefined;
+  // 今月に予想がなければ、いちばん新しい予想の月を開く
+  const months = [...items.keys()].map((d) => d.slice(0, 7));
+  let month = saved ?? (months.includes(today.slice(0, 7)) ? today.slice(0, 7) : (months[0] ?? today.slice(0, 7)));
+
+  function draw() {
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    root.querySelector('h2')!.textContent = `${y}年${m}月`;
+    const offset = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const body = root.querySelector('tbody')!;
+    body.replaceChildren();
+    for (let start = 1 - offset; start <= last; start += 7) {
+      const row = body.insertRow();
+      for (let d = start; d < start + 7; d++) {
+        const cell = row.insertCell();
+        if (d < 1 || d > last) continue;
+        const date = `${month}-${String(d).padStart(2, '0')}`;
+        const item = items.get(date);
+        if (date === today) cell.className = 'today';
+        const num = document.createElement('span');
+        num.textContent = String(d);
+        if (!item) { cell.append(num); continue; }
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.className = item.state;
+        const label = document.createElement('small');
+        label.textContent = item.text;
+        a.append(num, label);
+        cell.append(a);
+      }
+    }
+  }
+  root.addEventListener('click', (e) => {
+    const step = (e.target as HTMLElement).dataset.step;
+    if (!step) return;
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    month = new Date(Date.UTC(y, m - 1 + Number(step), 1)).toISOString().slice(0, 7);
+    history.replaceState(null, '', `#${month}`);
+    draw();
+  });
+  draw();
+  root.hidden = false;
+</script>

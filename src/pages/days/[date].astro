@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import RaceCard from '../../components/RaceCard.astro';
+import Score from '../../components/Score.astro';
+import { formatDate, getDays, url } from '../../lib/site';
+import { tally } from '../../lib/stats';
+
+export async function getStaticPaths() {
+  const days = await getDays();
+  return days.map((day, i) => ({
+    params: { date: day.date },
+    props: { day, newer: days[i - 1]?.date, older: days[i + 1]?.date },
+  }));
+}
+const { day, newer, older } = Astro.props;
+---
+<Base title={`${formatDate(day.date)}の予想`}>
+  <h1>{formatDate(day.date)}</h1>
+  {day.comment && <p>{day.comment}</p>}
+  <Score label="この日の的中率" tally={tally(day.races)} />
+  <div class="races">{day.races.map((race) => <RaceCard race={race} />)}</div>
+  <nav class="pager" aria-label="前後の予想">
+    {older && <a class="button" href={url(`days/${older}/`)}>前の予想</a>}
+    <a class="button" href={url('calendar/')}>カレンダー</a>
+    {newer && <a class="button" href={url(`days/${newer}/`)}>次の予想</a>}
+  </nav>
+</Base>

@@ -1,0 +1,39 @@
+date: 2027-01-09
+comment: サンプルです。馬もレースも結果も、ぜんぶ架空です。
+races:
+  - venue: 中山
+    raceNo: 9
+    raceName: サンプル特別
+    surface: 芝
+    distance: 2000
+    axisNo: 7
+    axisName: グリグリマル
+    reason: パドックで目が合った気がする。それだけ。
+    result:
+      first: { no: 7, popularity: 3, odds: 6.4, jockey: 架空 太郎 }
+      second: { no: 3, popularity: 1, odds: 2.1, jockey: 見本 花子 }
+      third: { no: 12, popularity: 9, odds: 38.5, jockey: 例野 三郎 }
+      payouts:
+        - { bet: 単勝, combo: 7, amount: 640 }
+        - { bet: 複勝, combo: 7, amount: 180 }
+        - { bet: 複勝, combo: 3, amount: 120 }
+        - { bet: 馬連, combo: 3-7, amount: 710 }
+        - { bet: 3連単, combo: 7-3-12, amount: 24580 }
+    review: 目が合ったのは本当だった。
+  - venue: 中山
+    raceNo: 11
+    raceName: 架空ステークス
+    surface: ダート
+    distance: 1800
+    axisNo: 2
+    axisName: ネボケマナコ
+    reason: 先行できれば残れるはず。起きていれば。
+    result: { first: 14, second: 2, third: 5 }
+    review: 惜しい。でも2着はハズレ。そういうルール。
+  - venue: 京都
+    raceNo: 10
+    axisNo: 5
+    axisName: オヤツノジカン
+    reason: おなかがすいていた。
+    void: true
+    review: 出走取消。おやつは食べた。

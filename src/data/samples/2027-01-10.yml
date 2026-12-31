@@ -1,0 +1,17 @@
+date: 2027-01-10
+comment: サンプルその2。まだ走っていない体(てい)です。
+races:
+  - venue: 京都
+    raceNo: 11
+    raceName: ぐだぐだカップ
+    surface: 芝
+    distance: 1600
+    axisNo: 11
+    axisName: アトデヤルキダス
+    reason: 名前のとおり、直線だけは速い。
+  - venue: 中山
+    raceNo: 12
+    axisNo: 4
+    axisName: カエリノデンシャ
+    reason: 最終レースはこの馬と帰る。
+    result: { deadHeat: false }

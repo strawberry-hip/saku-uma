@@ -1,0 +1,85 @@
+# Pages CMS (https://app.pagescms.org) の入力フォーム定義。
+# 項目を変えるときは src/content.config.ts も合わせること。
+settings:
+  content:
+    merge: true
+content:
+  - name: days
+    label: 予想と結果
+    type: collection
+    path: src/data/days
+    format: yaml
+    filename: '{fields.date}.yml'
+    fields:
+      - name: date
+        label: 開催日
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: comment
+        label: きょうのひとこと
+        type: text
+      - name: races
+        label: レース
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: '{venue} {raceNo}R {axisName}'
+        fields:
+          - name: venue
+            label: 競馬場
+            type: select
+            required: true
+            options:
+              values: [札幌, 函館, 福島, 新潟, 東京, 中山, 中京, 京都, 阪神, 小倉]
+          - { name: raceNo, label: レース番号, type: number, required: true, options: { min: 1, max: 12 } }
+          - { name: raceName, label: レース名, type: string }
+          - { name: surface, label: 馬場, type: select, options: { values: [芝, ダート, 障害] } }
+          - { name: distance, label: 距離(m), type: number, options: { min: 800, max: 5000 } }
+          - { name: axisNo, label: 軸馬の馬番, type: number, required: true, options: { min: 1, max: 18 } }
+          - { name: axisName, label: 軸馬の名前, type: string, required: true }
+          - { name: reason, label: 予想の理由, type: text }
+          - name: result
+            label: 結果(レース後に入力)
+            type: object
+            fields:
+              - name: first
+                label: 1着
+                type: object
+                fields:
+                  - { name: no, label: 馬番, type: number, required: true, options: { min: 1, max: 18 } }
+                  - { name: popularity, label: 人気, type: number, options: { min: 1, max: 18 } }
+                  - { name: odds, label: 単勝オッズ, type: number, options: { min: 1 } }
+                  - { name: jockey, label: 騎手名, type: string }
+              - name: second
+                label: 2着
+                type: object
+                fields:
+                  - { name: no, label: 馬番, type: number, required: true, options: { min: 1, max: 18 } }
+                  - { name: popularity, label: 人気, type: number, options: { min: 1, max: 18 } }
+                  - { name: odds, label: 単勝オッズ, type: number, options: { min: 1 } }
+                  - { name: jockey, label: 騎手名, type: string }
+              - name: third
+                label: 3着
+                type: object
+                fields:
+                  - { name: no, label: 馬番, type: number, required: true, options: { min: 1, max: 18 } }
+                  - { name: popularity, label: 人気, type: number, options: { min: 1, max: 18 } }
+                  - { name: odds, label: 単勝オッズ, type: number, options: { min: 1 } }
+                  - { name: jockey, label: 騎手名, type: string }
+              - { name: deadHeat, label: 1着同着(2着欄の馬も1着扱い), type: boolean, default: false }
+              - name: payouts
+                label: 払戻金
+                type: object
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: '{bet} {combo} {amount}円'
+                fields:
+                  - { name: bet, label: 券種, type: select, required: true, options: { values: [単勝, 複勝, 枠連, 馬連, ワイド, 馬単, 3連複, 3連単] } }
+                  - { name: combo, label: '組み合わせ(例: 7 / 3-7 / 7-3-12)', type: string, required: true, pattern: '^[0-9]{1,2}(-[0-9]{1,2}){0,2}$' }
+                  - { name: amount, label: 払戻金(100円あたり), type: number, required: true, options: { min: 100 } }
+          - { name: review, label: 反省会, type: text }
+          - { name: void, label: 集計しない(軸馬の取消・レース中止など), type: boolean, default: false }

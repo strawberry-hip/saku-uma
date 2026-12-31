@@ -1,0 +1,52 @@
+---
+import type { Race } from '../lib/schema';
+import { judge } from '../lib/stats';
+import Guri from './Guri.astro';
+interface Props { race: Race }
+const { race } = Astro.props;
+const outcome = judge(race);
+const label = { hit: '的中!!', miss: 'ハズレ', pending: '結果待ち', void: '集計なし' }[outcome];
+const r = race.result;
+const places = r?.first
+  ? [
+      { label: '1着', horse: r.first },
+      { label: r.deadHeat ? '1着同着' : '2着', horse: r.second },
+      { label: '3着', horse: r.third },
+    ].flatMap(({ label, horse }) => (horse ? [{ label, ...horse }] : []))
+  : [];
+const payouts = r?.payouts ?? [];
+const course = [race.surface, race.distance && `${race.distance}m`].filter(Boolean).join(' ');
+---
+<article class:list={['race', outcome]}>
+  <header>
+    <h3>{race.venue}{race.raceNo}R {race.raceName}{course && <small>{course}</small>}</h3>
+    <span class="stamp">{label}</span>
+  </header>
+  <div class="axis">
+    <Guri no={race.axisNo} />
+    <p><small>軸馬</small><strong>{race.axisName}</strong></p>
+  </div>
+  {race.reason && <p class="say">{race.reason}</p>}
+  {places.length > 0 && (
+    <ol class="places">
+      {places.map((p) => (
+        <li class:list={{ mine: p.no === race.axisNo }}>
+          <span>{p.label}</span>
+          <b>{p.no}番</b>
+          {p.jockey && <span>{p.jockey}</span>}
+          {p.popularity && <span>{p.popularity}番人気</span>}
+          {p.odds && <span>{p.odds.toFixed(1)}倍</span>}
+        </li>
+      ))}
+    </ol>
+  )}
+  {payouts.length > 0 && (
+    <details class="payouts">
+      <summary>払戻金(100円あたり)</summary>
+      <table>
+        {payouts.map((p) => <tr><th scope="row">{p.bet}</th><td>{p.combo}</td><td>{p.amount.toLocaleString('ja-JP')}円</td></tr>)}
+      </table>
+    </details>
+  )}
+  {race.review && <p class="review"><b>反省会</b>{race.review}</p>}
+</article>

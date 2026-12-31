@@ -1,0 +1,20 @@
+---
+// 赤ペンで「ぐりぐり」何周も囲んだ馬番
+interface Props { no: number | string; big?: boolean }
+const { no, big = false } = Astro.props;
+const LAPS = 4.3;
+const points = Array.from({ length: 130 }, (_, i) => {
+  const lap = (i / 129) * LAPS;
+  const a = lap * 2 * Math.PI - 2.2;
+  // 周ごとに中心と半径をずらして手描きらしくする
+  const rx = 40 + 5 * Math.sin(lap * 2.3);
+  const ry = 38 + 5 * Math.cos(lap * 3.1);
+  const x = 50 + 3 * Math.sin(lap * 4.1) + rx * Math.cos(a);
+  const y = 50 + 3 * Math.cos(lap * 2.7) + ry * Math.sin(a);
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+});
+---
+<span class:list={['guri', { big }]}>
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d={`M${points.join('L')}`} /></svg>
+  <b>{no}</b>
+</span>

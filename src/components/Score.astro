@@ -1,0 +1,10 @@
+---
+import { rate, type Tally } from '../lib/stats';
+interface Props { tally: Tally; label: string }
+const { tally, label } = Astro.props;
+---
+<div class="score">
+  <span>{label}</span>
+  <strong>{rate(tally)}</strong>
+  <span>{tally.decided}レース中 {tally.hits}的中{tally.pending > 0 && `(ほか結果待ち${tally.pending})`}</span>
+</div>

@@ -1,0 +1,32 @@
+---
+import '@fontsource/yusei-magic/400.css';
+import '../styles/global.css';
+import { TITLE, isSample, url } from '../lib/site';
+interface Props { title?: string }
+const { title } = Astro.props;
+const nav = [['', 'トップ'], ['calendar/', 'カレンダー'], ['stats/', '成績']] as const;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${TITLE}` : TITLE}</title>
+    <meta name="description" content="中央競馬の軸馬をぐりぐり予想して、レース後にちゃんと答え合わせするサイトです。" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+  </head>
+  <body>
+    {isSample && <p class="sample">サンプル表示中:馬もレースも成績も架空です</p>}
+    <header class="site">
+      <a class="logo" href={url()}>{TITLE}</a>
+      <nav aria-label="メイン">
+        {nav.map(([p, t]) => <a href={url(p)} aria-current={Astro.url.pathname === url(p) ? 'page' : undefined}>{t}</a>)}
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>予想は当たったり外れたりします。だいたい外れます。</p>
+      <p>馬券は20歳になってから。ほどほどに楽しみましょう。</p>
+    </footer>
+  </body>
+</html>
