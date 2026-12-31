@@ -3,10 +3,10 @@
 ## 1. 公開する
 
 - [ ] 試作の見た目と文言を確認する(`npm run dev:sample`)
-- [ ] コミット用の名前とメールアドレスを設定する(メールはGitHubのnoreply)
-- [ ] GitHubに公開リポジトリ `saku-uma` を作る
-- [ ] Settings → Pages の Source を「GitHub Actions」にする
-- [ ] `main` にpushし、https://strawberry-hip.github.io/saku-uma/ の表示を確認する
+- [x] コミット用の名前とメールアドレスを設定する(メールはGitHubのnoreply)
+- [x] GitHubに公開リポジトリ `saku-uma` を作る
+- [x] Settings → Pages の Source を「GitHub Actions」にする
+- [x] `main` にpushし、https://strawberry-hip.github.io/saku-uma/ の表示を確認する
 
 ## 2. スマホから更新できるようにする
 
@@ -46,5 +46,5 @@
 - [x] トップ、カレンダー、日別、成績ページの試作
 - [x] 的中率の自動計算とテスト
 - [x] 馬場、距離、1〜3着の人気・オッズ・騎手名、払戻金の入力と表示
-- [x] 自動公開の設定ファイル(実際の動作は公開時に確認)
+- [x] 自動公開の設定ファイル
 - [x] README.md と CLAUDE.md
